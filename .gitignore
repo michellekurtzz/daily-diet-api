@@ -1,0 +1,25 @@
+# venv
+venv/
+
+# env
+.env
+
+# cache python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# pytest
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# banco local
+*.sqlite3
+*.db
+
+# logs
+*.log
