@@ -2,6 +2,7 @@
 
 from flask import Flask
 from app.database.db import db
+from app.routes.meals_routes import meals_bp
 
 
 def create_app():
@@ -13,6 +14,10 @@ def create_app():
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     db.init_app(app)
+
+    app.register_blueprint(meals_bp)
+
+    app.json.sort_keys = False
 
     @app.get("/")
     def home():
