@@ -3,6 +3,7 @@
 from app.database.db import db
 from app.models.meal_model import Meal
 from datetime import datetime
+from app.utils.exceptions import MealNotFoundError
 
 
 def create_meal(data):
@@ -34,6 +35,9 @@ def get_meal_by_id(meal_id):
 
     meal = db.session.get(Meal, meal_id)
 
+    if not meal:
+        raise MealNotFoundError
+
     return meal
 
 
@@ -41,9 +45,6 @@ def update_meal(meal_id, data):
     """Update meal by id."""
 
     meal = get_meal_by_id(meal_id)
-
-    if not meal:
-        return None
 
     meal.name = data["name"]
     meal.description = data["description"]
@@ -59,9 +60,6 @@ def delete_meal(meal_id):
     """Delete meal by id."""
 
     meal = get_meal_by_id(meal_id)
-
-    if not meal:
-        return False
 
     db.session.delete(meal)
     db.session.commit()

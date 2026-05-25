@@ -10,6 +10,12 @@ from app.services.meals_service import (
     update_meal,
 )
 
+from app.utils.validations import validate_meal_data
+from app.utils.exceptions import(
+    ValidationError,
+    MealNotFoundError
+)
+
 meals_bp = Blueprint("meals", __name__)
 
 
@@ -17,11 +23,22 @@ meals_bp = Blueprint("meals", __name__)
 def create_meal_route():
     """Create a meal."""
 
-    data = request.get_json()
+    try:
+        data = request.get_json()
 
-    meal = create_meal(data)
+        validate_meal_data(data)
 
-    return jsonify(meal.to_dict()), 201
+        meal = create_meal(data)
+
+        return jsonify({
+            "message": "Meal created successfully",
+            "meal": meal.to_dict()
+        }), 201
+
+    except ValidationError as error:
+        return jsonify({
+            "message": str(error)
+        }), 400
 
 
 @meals_bp.route("/meals", methods=["GET"])
@@ -40,40 +57,56 @@ def get_all_meals_route():
 def get_meal_by_id_route(meal_id):
     """Return meal by id."""
 
-    meal = get_meal_by_id(meal_id)
+    try:
+        meal = get_meal_by_id(meal_id)
 
-    if not meal:
-        return jsonify({"error": "Meal not found"}), 404
+        return jsonify(meal.to_dict())
 
-    return jsonify(meal.to_dict())
+    except MealNotFoundError:
+        return jsonify({
+            "error": "Meal not found"
+        }), 404
 
 
 @meals_bp.route("/meals/<int:meal_id>", methods=["PUT"])
 def update_meal_route(meal_id):
     """Update a meal."""
 
-    data = request.get_json()
+    try:
+        data = request.get_json()
 
-    meal = update_meal(meal_id, data)
+        validate_meal_data(data)
 
-    if not meal:
-        return jsonify({"error": "Meal not found"}), 404
+        meal = update_meal(meal_id, data)
 
-    return jsonify({
-        "message": "Meal updated successfully",
-        "meal": meal.to_dict()
-    })
+        return jsonify({
+            "message": "Meal updated successfully",
+            "meal": meal.to_dict()
+        })
+
+    except ValidationError as error:
+        return jsonify({
+            "message": str(error)
+        }), 400
+
+    except MealNotFoundError:
+        return jsonify({
+            "message": "Meal not found"
+        }), 404
 
 
 @meals_bp.route("/meals/<int:meal_id>", methods=["DELETE"])
 def delete_meal_route(meal_id):
     """Delete a meal."""
 
-    deleted = delete_meal(meal_id)
+    try:
+        delete_meal(meal_id)
 
-    if not deleted:
-        return jsonify({"error": "Meal not found"}), 404
+        return jsonify({
+            "message": "Meal deleted successfully"
+        }), 200
 
-    return jsonify({
-        "message": "Meal deleted successfully"
-    }), 200
+    except MealNotFoundError:
+        return jsonify({
+            "message": "Meal not found"
+        }), 404
