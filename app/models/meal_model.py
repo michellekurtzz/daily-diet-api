@@ -1,7 +1,7 @@
 """Meal model."""
 
+from datetime import datetime, timezone
 from app.database.db import db
-from datetime import datetime
 
 # pylint: disable=too-few-public-methods
 
@@ -39,7 +39,7 @@ class Meal(db.Model):
     created_at = db.Column(
         db.DateTime,
         nullable=False,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc)
     )
 
 
@@ -50,7 +50,7 @@ class Meal(db.Model):
             "id": self.id,
             "name": self.name,
             "description": self.description,
-            "date_time": self.date_time.isoformat() if self.date_time else None,
+            "date_time": (self.date_time.isoformat() if self.date_time else None),
             "is_on_diet": self.is_on_diet,
-            "created_at": self.created_at.isoformat(),
+            "created_at": (self.created_at.isoformat() if self.created_at else None),
         }
